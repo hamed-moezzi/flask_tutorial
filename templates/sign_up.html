@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>sign_up</title>
+</head>
+<body>
+	<form action="{{url_for('make_sign_up')}}" method="POST">
+
+		<p>enter your informations:</p>
+
+		<br>
+		<br>
+		
+		<label for="user">username:</label>
+		<input type="text" id="user" name="username_f">
+
+		<label for="pass">password:</label>
+		<input type="password" id="pass" name="password_f">
+		
+		<label for="emial">emial:</label>
+		<input type="text" id="emial" name="email_f">
+		
+
+		<button type="sumbmit">sumbmit</button>
+
+	</form>
+</body>
+</html>

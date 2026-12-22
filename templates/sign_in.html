@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title></title>
+</head>
+<body>
+	<h1>for enter insert your username and password</h1>
+
+	<br>
+	
+	<form action="{{url_for('check_sign_in')}}" method="POST">
+
+		<label for="user">username:</label>
+		<input type="text" id="user" name="username_f">
+
+		<br>
+		<br>
+
+		<label for="pass">password:</label>
+		<input type="password" id="pass" name="password_f">
+
+		<br>
+		<br>
+
+		<label for="email">email:</label>
+		<input type="text" id="email" name="email_f">
+
+		<br>
+		<br>
+
+
+
+		<button type="submit">submit</button>
+
+	</form>
+</body>
+</html>
