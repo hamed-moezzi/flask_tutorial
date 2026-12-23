@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="UTF-8">
+	<title>make articles</title>
+</head>
+<body>
+	<p>{{User}}</p>
+	<form action="{{url_for('make_article')}}" method="POST">
+
+		<label for="content">content:</label>
+		<input type="text" id="content" name="content_f">
+
+		<label for="title">title</label>
+		<input type="text" id="title" name="title_f">
+
+		<button type="submit">submit</button>
+
+
+
+	</form>
+</body>
+</html>

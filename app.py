@@ -1,126 +1,93 @@
-from flask import Flask, render_template, url_for, request
-
+from flask import Flask, render_template, request, redirect, url_for, session
+from database import get_db_connection, init_db
 import sqlite3
-
+from werkzeug.security import (generate_password_hash, check_password_hash)
 
 
 app = Flask(__name__)
-
+init_db()
+app.secret_key = "your_secret_key"
 
 @app.route("/")
 def index():
+    
+    connection = get_db_connection()
 
-    return render_template("index.html", Cursor = cursor)
+    try:
+        articles = connection.execute("SELECT articles.id, articles.title, articles.content, users.username FROM articles JOIN users ON articles.user_id = users.id").fetchall()
+        return render_template("index.html", articles = articles)
+    finally:
+        connection.close()
+
 
 
 @app.route("/sign_in")
 def sign_in():
-
     return render_template("sign_in.html")
-
-
-@app.route("/check_sign_in", methods = ["POST"])
-
-def check_sign_in():
-
-    username = request.form.get("username_f")
-
-    password = request.form.get("password_f")
-
-    email = request.form.get("email_f")
-    
-    if username == "user" and password == "pass":
-
-        return f"welcome in your page witn email: {email}."
-
-    else:
-        return "your username or password is incorrect."
-
 
 @app.route("/sign_up")
 def sign_up():
-
     return render_template("sign_up.html")
+
 
 
 @app.route("/make_sign_up", methods = ["POST"])
 def make_sign_up():
-
     username = request.form.get("username_f")
-
     password = request.form.get("password_f")
-
     email = request.form.get("email_f")
 
-    """
-    import username password email to database
+    password_hash = generate_password_hash(password)
 
-    """
-"""         """
+    connection = get_db_connection()
 
-""" 
+    try:
+        connection.execute("INSERT INTO users (username, email, password_hash) VALUES (?, ?, ?)", (username, email, password_hash))
+        connection.commit()
+        return "reginsteration successful!"
 
-this is database section that is separated 
-
-by three double cotations
-
-and is ....
-
-
-"""
-
-
-    connection = sqlite3.connect("blog.db")
-
-    connection.execute("PRAGMA foreign_keys = ON")
-
-    cursor = connection.cursor()
-
-    cursor.execute("""
-              CREATE TABLE IF NOT EXISTS users (
-              id INTEGER PRIMERY KEY,
-              username TEXT NOT NULL,
-              email TEXT NOT NULL UNIQUE,
-              password_hash TEXT NOT NULL
-              )
-              """)
-
-    cursor.execute("""
-              CREATE TABLE IF NOT EXISTS articles (
-              id INTEGER PRIMERY KEY,
-              title TEXT NOT NULL,
-              content TEXT NOT NULL,
-              user_id INTEGER NOT NULL,
-              FOREIGN KEY (user_id) REFERENCES 
-              users(id)
-              )
-              """)
+    except sqlite3.IntegrityError:
+        return "this email already registered."
+    finally:
+        connection.close()
 
 
 
-"""
+@app.route("/check_sign_in", methods = ["POST"])
+def check_sign_in():
 
-these are functions and 
+    username = request.form.get("username_f")
+    password = request.form.get("password_f")
 
-decorators to 
+    connection = get_db_connection()
 
-hande site that are separated by ...
+    try:
+        user = connection.execute("SELECT * FROM users WHERE username = ?", (username,)).fetchone()
+
+        if user and check_password_hash(user["password_hash"], password):
+            session["user_id"] = user["id"]
+            return render_template("make_article.html", User = user["id"])
+        return "username or password is incorrect."
+    finally:
+        connection.close()
 
 
-"""
+@app.route("/make_article", methods = ["POST"])
+def make_article():
+    
+    title = request.form.get("title_f")
+    content = request.form.get("content_f")
+    user_id = session["user_id"]
 
+    connection = get_db_connection()
 
-
-"""         """
-    cursor.execute("INSERT INTO users (username, email, password_hash) VALUE (?, ?, ?)", (username, email, password))
-
-    user_id = cursor.lastrowid
-
-    connection.commit()
-
-    return f"your username and password frequently is {username}, {password}, {email}"
+    try:
+        connection.execute("INSERT INTO articles (title, content, user_id) VALUES (?, ?, ?)", (title, content, user_id))
+        connection.commit()
+        return "articles created successfuly."
+    finally:
+        connection.close()
 
 
 if __name__ == "__main__":
-
     app.run(debug = True)

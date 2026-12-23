@@ -21,5 +21,15 @@
 	
 	<P>this is cursor information {{Cursor}}</P>
 
+	{% for article in articles %}
+
+	<h2>{{ article.title }}</h2>
+
+	<p>{{ article.content }}</p>
+
+	<small>Author: {{ article.username }}</small>
+
+	{% endfor %}
+
 </body>
 </html>
