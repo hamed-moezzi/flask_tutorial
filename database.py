@@ -1,8 +1,8 @@
 import sqlite3
+from config import DATABASE
 
-DB_NAME = "blog.db"
 def get_db_connection():
-    connection = sqlite3.connect(DB_NAME)
+    connection = sqlite3.connect(DATABASE)
     connection.execute("PRAGMA foreign_keys = ON")
     connection.row_factory = sqlite3.Row
     return connection
